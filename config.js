@@ -8,16 +8,16 @@ export default {
 
   // من Firebase: Project settings > General > Your apps > Web app > SDK setup and configuration > Config
   firebase: {
-    apiKey: "PASTE_API_KEY",
-    authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-    projectId: "PASTE_PROJECT_ID",
-    storageBucket: "PASTE_PROJECT_ID.firebasestorage.app",
-    messagingSenderId: "PASTE_SENDER_ID",
-    appId: "PASTE_APP_ID"
+    apiKey: "AIzaSyBAAQb6hQvaZoQYrs8qzozGc6BjGvnqQbk",
+    authDomain: "elkady-777.firebaseapp.com",
+    projectId: "elkady-777",
+    storageBucket: "elkady-777.firebasestorage.app",
+    messagingSenderId: "863913529586",
+    appId: "1:863913529586:web:2fc42220d53e564d67c06b"
   },
 
   // UID حساب الأدمن من Firebase: Authentication > Users (نفس الرقم لازم يتحط في firestore.rules)
-  adminUid: "PASTE_ADMIN_UID",
+  adminUid: "pHclzTIh7RObe6hTHNw48SXfNKx2",
 
   // موقع الشغل الافتراضي: الحضور مسموح جوه دائرة نصف قطرها radius متر
   site: { lat: 0, lng: 0, radius: 2000 },
