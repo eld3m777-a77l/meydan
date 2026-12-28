@@ -1,0 +1,59 @@
+rules_version = '2';
+// قواعد أمان Firestore — نسخة أساسية للقالب
+// قبل النشر: بدّل PASTE_ADMIN_UID بنفس UID اللي في config.js
+//
+// المبدأ:
+// - أي حد مش مسجّل كعامل أو موظف في الشركة دي: ممنوع يقرأ أو يكتب أي حاجة.
+// - الأدمن والموظفين (employees): كل الصلاحيات.
+// - العمال (workers): بس اللي محتاجينه للبصمة والطلبات.
+// - المشرف (عامل kind = "sup"): قراءة شيت شركته وأوامر الشراء.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null && request.auth.token.email is string; }
+    function eid() { return request.auth.token.email.split('@')[0]; }
+    function isAdmin() { return request.auth != null && request.auth.uid == 'PASTE_ADMIN_UID'; }
+    function isEmp() { return signedIn() && exists(/databases/$(database)/documents/employees/$(eid())); }
+    function isWorker() { return signedIn() && exists(/databases/$(database)/documents/workers/$(eid())); }
+    function isSup() { return isWorker() && get(/databases/$(database)/documents/workers/$(eid())).data.get('kind', '') == 'sup'; }
+    function staff() { return isAdmin() || isEmp(); }
+    function member() { return staff() || isWorker(); }
+
+    // أي مجموعة مش مذكورة تحت: للأدمن والموظفين بس
+    match /{document=**} {
+      allow read, write: if staff();
+    }
+
+    // الشخص يقرأ ملفه هو بس (لازم وقت أول تسجيل دخول)
+    match /workers/{id} {
+      allow get: if staff() || (signedIn() && eid() == id);
+      allow list: if staff() || isSup();
+      allow write: if staff();
+    }
+    match /employees/{id} {
+      allow get: if staff() || (signedIn() && eid() == id);
+      allow list, write: if staff();
+    }
+
+    // الشركات/المواقع: الكل يقرأ (عشان موقع البصمة)، والإدارة بس تعدّل
+    match /companies/{id} {
+      allow read: if member();
+      allow write: if staff();
+    }
+
+    // البصمة والطلبات والعهدة والسكن: لأي حد من الشركة
+    match /att/{id}     { allow read, write: if member(); }
+    match /faces/{id}   { allow read, write: if member(); }
+    match /proofs/{id}  { allow read, write: if member(); }
+    match /devices/{id} { allow read, write: if member(); }
+    match /issues/{id}  { allow read, write: if member(); }
+    match /custody/{id} { allow read, write: if member(); }
+    match /hcust/{id}   { allow read, write: if member(); }
+    match /housing/{id} { allow read, write: if member(); }
+
+    // المشرف يقرأ قالب الشيت وأوامر الشراء
+    match /tpl/{id} { allow read: if staff() || isSup(); allow write: if staff(); }
+    match /pos/{id} { allow read: if staff() || isSup(); allow write: if staff(); }
+    match /pof/{id} { allow read: if staff() || isSup(); allow write: if staff(); }
+  }
+}
